@@ -1,0 +1,138 @@
+﻿@model Trello.Models.AssignmentManagementViewModel
+
+@{
+    ViewData["Title"] = "Gestión de Asignaciones";
+}
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary mb-0"><i class="bi bi-person-check-fill me-2"></i> @ViewData["Title"]</h2>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-4 col-md-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0 text-dark fw-bold"><i class="bi bi-person-plus-fill me-2"></i> Asignar Tarjeta</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Assign" method="post" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="form-floating mb-3">
+                            <select asp-for="NewAssignment.CardId" class="form-select" id="floatingCardId" asp-items="Model.AvailableCards" required>
+                                <option value="">-- Seleccione una tarjeta --</option>
+                            </select>
+                            <label for="floatingCardId">Tarjeta</label>
+                            <span asp-validation-for="NewAssignment.CardId" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <select asp-for="NewAssignment.UserId" class="form-select" id="floatingUserId" asp-items="Model.AvailableUsers" required>
+                                <option value="">-- Seleccione un usuario --</option>
+                            </select>
+                            <label for="floatingUserId">Usuario</label>
+                            <span asp-validation-for="NewAssignment.UserId" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary d-flex align-items-center justify-content-center">
+                                <i class="bi bi-arrow-right-circle me-2"></i> Asignar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8 col-md-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0 text-dark fw-bold"><i class="bi bi-list-check me-2"></i> Asignaciones Activas</h5>
+                </div>
+                <div class="card-body p-0">
+                    @if (Model.AllAssignments != null && Model.AllAssignments.Count > 0)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th scope="col">Tarjeta</th>
+                                        <th scope="col">Asignado a</th>
+                                        <th scope="col">Asignado por</th>
+                                        <th scope="col">Fecha</th>
+                                        <th scope="col" class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var assignment in Model.AllAssignments)
+                                    {
+                                        <tr>
+                                            <td>@assignment.CardTitle</td>
+                                            <td><i class="bi bi-person me-1"></i> @assignment.Username</td>
+                                            <td><i class="bi bi-person-fill me-1"></i> @assignment.CreatorUsername</td>
+                                            <td>@assignment.AssignmentDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                            <td class="text-end">
+                                                <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal" data-assignmentid="@assignment.CardAssignmentId" title="Desasignar">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info border-0 m-3 text-center">
+                            No hay asignaciones registradas.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="deleteForm" method="post" asp-action="Unassign">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="confirmDeleteLabel"><i class="bi bi-exclamation-triangle me-2"></i> Confirmar desasignación</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-dark">¿Está seguro de que desea desasignar esta tarjeta?</p>
+                    <input type="hidden" name="assignmentId" id="assignmentIdInput" value="" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Desasignar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        var confirmDeleteModal = document.getElementById('confirmDeleteModal');
+        confirmDeleteModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            var assignmentId = button.getAttribute('data-assignmentid');
+            var input = confirmDeleteModal.querySelector('#assignmentIdInput');
+            input.value = assignmentId;
+        });
+    </script>
+}

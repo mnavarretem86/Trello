@@ -1,0 +1,35 @@
+﻿@model Trello.Models.ProjectMemberViewModel
+
+@{
+    ViewData["Title"] = "Asignar Proyecto";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-sm mx-auto" style="max-width: 500px;">
+        <div class="card-header bg-primary text-white text-center">
+            <h4 class="mb-0">@ViewData["Title"]</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="Asignar" method="post">
+                <div class="form-floating mb-3">
+                    <select asp-for="ProjectId" asp-items="@Model.Proyectos" class="form-select" id="floatingProjectId">
+                        <option value="">-- Seleccione un proyecto --</option>
+                    </select>
+                    <label for="floatingProjectId">Proyecto</label>
+                    <span asp-validation-for="ProjectId" class="text-danger"></span>
+                </div>
+                <div class="form-floating mb-3">
+                    <select asp-for="UserId" asp-items="@Model.Usuarios" class="form-select" id="floatingUserId">
+                        <option value="">-- Seleccione un usuario --</option>
+                    </select>
+                    <label for="floatingUserId">Usuario</label>
+                    <span asp-validation-for="UserId" class="text-danger"></span>
+                </div>
+                <div asp-validation-summary="ModelOnly" class="text-danger mt-2"></div>
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-primary">Asignar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

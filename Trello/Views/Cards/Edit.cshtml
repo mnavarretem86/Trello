@@ -1,0 +1,68 @@
+﻿@model Trello.Models.CardViewModel
+
+@{
+    ViewData["Title"] = "Editar Tarjeta";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-sm mx-auto" style="max-width: 600px;">
+        <div class="card-header bg-primary text-white text-center">
+            <h4 class="mb-0"><i class="bi bi-pencil-square me-2"></i> @ViewData["Title"]</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="CardId" />
+
+                <div class="form-floating mb-3">
+                    <select asp-for="ListId" class="form-select" id="floatingListId" asp-items="ViewBag.Listas">
+                        <option value="">Seleccione una lista</option>
+                    </select>
+                    <label for="floatingListId">Lista</label>
+                    <span asp-validation-for="ListId" class="text-danger"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Titulo" class="form-control" placeholder="Título" />
+                    <label asp-for="Titulo">Título</label>
+                    <span asp-validation-for="Titulo" class="text-danger"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <textarea asp-for="Descripcion" class="form-control" placeholder="Descripción" style="height: 100px;"></textarea>
+                    <label asp-for="Descripcion">Descripción</label>
+                    <span asp-validation-for="Descripcion" class="text-danger"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <select asp-for="Prioridad" class="form-select" id="floatingPrioridad">
+                        <option value="">Seleccione una prioridad</option>
+                        <option>Alta</option>
+                        <option>Media</option>
+                        <option>Baja</option>
+                    </select>
+                    <label for="floatingPrioridad">Prioridad</label>
+                    <span asp-validation-for="Prioridad" class="text-danger"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="FechaVencimiento" class="form-control" type="date" placeholder="Fecha de Vencimiento" />
+                    <label asp-for="FechaVencimiento">Fecha de Vencimiento</label>
+                    <span asp-validation-for="FechaVencimiento" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-save me-2"></i> Actualizar
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-x-circle me-2"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

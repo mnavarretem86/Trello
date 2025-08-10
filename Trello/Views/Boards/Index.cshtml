@@ -1,0 +1,68 @@
+﻿@model List<Trello.Models.BoardViewModel>
+
+@{
+    ViewData["Title"] = "Lista de Tableros";
+    var rolId = ViewBag.RolId?.ToString();
+}
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary mb-0"><i class="bi bi-kanban me-2"></i> @ViewData["Title"]</h2>
+        @if (rolId == "1")
+        {
+            <a asp-controller="Boards" asp-action="Create" class="btn btn-success d-flex align-items-center">
+                <i class="bi bi-plus-circle me-2"></i> Nuevo Tablero
+            </a>
+        }
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0">
+                        <thead class="bg-primary text-white">
+                            <tr>
+                                <th scope="col">Proyecto</th>
+                                <th scope="col">Nombre del Tablero</th>
+                                <th scope="col">Descripción</th>
+                                <th scope="col">Creado</th>
+                                <th scope="col" class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.NombreProyecto</td>
+                                    <td>@item.NombreTablero</td>
+                                    <td>@(string.IsNullOrEmpty(item.Descripcion) ? "Sin descripción" : item.Descripcion)</td>
+                                    <td>@(item.FechaCreacion.HasValue ? item.FechaCreacion.Value.ToString("dd/MM/yyyy") : "N/A")</td>
+                                    <td class="text-end">
+                                        @if (rolId == "1")
+                                        {
+                                            <a asp-controller="Boards" asp-action="Edit" asp-route-id="@item.BoardId" class="btn btn-sm btn-outline-primary" title="Editar">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center py-4">
+            <h4 class="mb-2">No hay tableros registrados</h4>
+            @if (rolId == "1")
+            {
+                <p>Puedes crear uno nuevo haciendo clic en "Nuevo Tablero".</p>
+            }
+        </div>
+    }
+</div>

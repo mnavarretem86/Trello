@@ -1,0 +1,21 @@
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1; /* ocupa el espacio disponible */
+}
+
+.custom-footer {
+    background-color: #1d3557;
+    color: #f1faee;
+    width: 100%;
+    font-size: 0.95rem;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+}

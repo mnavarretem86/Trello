@@ -1,0 +1,12 @@
+﻿using System;
+
+namespace Trello.Models
+{
+    public class ProjectListViewModel
+    {
+        public int ProjectId { get; set; }
+        public string Nombre { get; set; }
+        public string Descripcion { get; set; }
+        public DateTime FechaCreacion { get; set; }
+    }
+}

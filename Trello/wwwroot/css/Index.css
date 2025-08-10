@@ -1,0 +1,34 @@
+﻿.hero-bg {
+    background: linear-gradient(135deg, #1d3557, #457b9d);
+    color: white;
+}
+
+.btn-register {
+    background-color: #e63946;
+    border: none;
+    padding: 12px 30px;
+    font-size: 1.2rem;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: background-color 0.3s ease-in-out;
+}
+
+    .btn-register:hover {
+        background-color: #d62839;
+    }
+
+.card-feature {
+    background-color: #f1faee;
+    border: none;
+    transition: transform 0.3s;
+    border-radius: 10px;
+}
+
+    .card-feature:hover {
+        transform: scale(1.05);
+    }
+
+.footer-custom {
+    background-color: #1d3557;
+    color: #f1faee;
+}

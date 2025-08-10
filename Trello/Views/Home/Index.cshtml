@@ -1,0 +1,106 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+}
+
+@if (ViewBag.Mensaje != null)
+{
+    <div class="container mt-4">
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @ViewBag.Mensaje
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+}
+
+<style>
+    /* Estilos personalizados para el hero section */
+    .hero-section {
+        background: linear-gradient(135deg, #007bff 0%, #3f51b5 100%);
+        color: white;
+        padding: 8rem 0;
+        border-bottom-left-radius: 50px;
+        border-bottom-right-radius: 50px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            left: -100px;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            bottom: -150px;
+            right: -150px;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+        }
+
+    /* Estilos para las tarjetas de características */
+    .feature-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        border-radius: 1rem;
+    }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.1);
+        }
+
+    .feature-icon {
+        font-size: 3.5rem;
+        color: #007bff;
+        transition: color 0.3s ease;
+    }
+
+    .feature-card:hover .feature-icon {
+        color: #0056b3;
+    }
+</style>
+
+<div class="hero-section text-center">
+    <div class="container position-relative">
+        <h1 class="display-3 fw-bold mb-4">¡Bienvenido a Trello UdeM!</h1>
+        <p class="lead mt-3">
+            La plataforma definitiva para gestionar tus proyectos, colaborar con tu equipo y mantener el control de tus tareas de manera eficiente y visual.
+        </p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <h2 class="text-center mb-5 text-dark">Características Principales</h2>
+    <div class="row text-center g-4">
+        <div class="col-md-4">
+            <div class="card feature-card p-4 shadow h-100">
+                <i class="bi bi-kanban feature-icon mb-3"></i>
+                <h5 class="fw-bold">Organización Visual</h5>
+                <p class="text-muted">Utiliza tableros, listas y tarjetas para estructurar tus tareas y visualizar el progreso del proyecto de un vistazo.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card feature-card p-4 shadow h-100">
+                <i class="bi bi-chat-dots-fill feature-icon mb-3 text-success"></i>
+                <h5 class="fw-bold">Colaboración Ágil</h5>
+                <p class="text-muted">Trabaja en equipo en tiempo real, asigna tareas, comenta en tarjetas y coordina avances sin esfuerzo.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card feature-card p-4 shadow h-100">
+                <i class="bi bi-graph-up-arrow feature-icon mb-3 text-info"></i>
+                <h5 class="fw-bold">Progreso Medible</h5>
+                <p class="text-muted">Haz seguimiento de objetivos, establece fechas de vencimiento y obtén una visión clara de tus logros con métricas simples.</p>
+            </div>
+        </div>
+    </div>
+</div>

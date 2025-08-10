@@ -1,0 +1,297 @@
+﻿@model IEnumerable<Trello.Models.ProjectFlowDetailViewModel>
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<style>
+    .card-task {
+        border-left: 5px solid;
+        border-radius: .25rem;
+        transition: transform 0.2s;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+        .card-task:hover {
+            transform: translateY(-5px);
+        }
+
+    .priority-alta {
+        border-left-color: #dc3545 !important;
+    }
+
+    .priority-media {
+        border-left-color: #ffc107 !important;
+    }
+
+    .priority-baja {
+        border-left-color: #28a745 !important;
+    }
+
+    .priority-none {
+        border-left-color: #6c757d !important;
+    }
+
+    .card-task.vencida {
+        border-left-color: #dc3545 !important; /* Rojo para tarjetas vencidas */
+        background-color: #f8d7da; /* Color de fondo suave para destacar */
+    }
+
+    .card-header-task {
+        background-color: #f8f9fa;
+    }
+</style>
+
+<h1 class="mb-4 text-center">
+    <i class="bi bi-bar-chart-line-fill me-2 text-primary"></i> Dashboard de Proyectos
+</h1>
+
+<div class="card mb-4">
+    <div class="card-body row g-3">
+        <div class="col-md-3">
+            <label class="form-label">Proyecto</label>
+            <select id="filterProject" class="form-select">
+                <option value="">Todos</option>
+                @foreach (var p in Model.Select(m => m.NombreProyecto).Distinct())
+                {
+                    <option>@p</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Tablero</label>
+            <select id="filterBoard" class="form-select">
+                <option value="">Todos</option>
+                @foreach (var b in Model.Select(m => m.NombreTablero).Distinct())
+                {
+                    <option>@b</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Prioridad</label>
+            <select id="filterPriority" class="form-select">
+                <option value="">Todas</option>
+                @foreach (var pr in Model.Select(m => m.Prioridad).Where(x => !string.IsNullOrEmpty(x)).Distinct())
+                {
+                    <option>@pr</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Estado</label>
+            <select id="filterStatus" class="form-select">
+                <option value="">Todos</option>
+                <option value="vencida">Vencidas</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Elementos por página</label>
+            <select id="pageSize" class="form-select">
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="100000">Todos</option>
+            </select>
+        </div>
+        <div class="col-12 d-flex align-items-end">
+            <input type="text" id="filterUser" class="form-control me-2" placeholder="Buscar por Asignado a...">
+            <button id="btnClear" class="btn btn-secondary flex-shrink-0">
+                <i class="bi bi-x-circle"></i> Limpiar
+            </button>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center">
+        <h4><i class="bi bi-info-circle-fill"></i> No hay tareas asignadas.</h4>
+        <p>Aún no tienes tarjetas de proyecto para mostrar en el dashboard.</p>
+    </div>
+}
+else
+{
+    <div id="dashboardContainer">
+        @foreach (var group in Model.GroupBy(item => new { item.NombreProyecto, item.NombreTablero, item.NombreLista }))
+        {
+            <div class="mb-5 dashboard-group"
+                 data-project="@group.Key.NombreProyecto"
+                 data-board="@group.Key.NombreTablero"
+                 data-list="@group.Key.NombreLista">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h4 class="mb-0 text-primary">
+                            <i class="bi bi-folder-fill me-2"></i> @group.Key.NombreProyecto
+                            <small class="text-muted fs-6"> / @group.Key.NombreTablero</small>
+                        </h4>
+                        <span class="badge bg-secondary me-2">
+                            <i class="bi bi-list-task"></i> @group.Key.NombreLista
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                    @foreach (var item in group)
+                    {
+                        var priorityClass = "priority-none";
+                        if (!string.IsNullOrEmpty(item.Prioridad))
+                        {
+                            priorityClass = item.Prioridad.ToLower() switch
+                            {
+                                "alta" => "priority-alta",
+                                "media" => "priority-media",
+                                "baja" => "priority-baja",
+                                _ => "priority-none",
+                            };
+                        }
+
+                        var isOverdue = item.FechaVencimiento.HasValue && item.FechaVencimiento.Value < DateTime.Today;
+                        var overdueClass = isOverdue ? "vencida" : "";
+
+                        <div class="col dashboard-card"
+                             data-project="@item.NombreProyecto"
+                             data-board="@item.NombreTablero"
+                             data-priority="@item.Prioridad"
+                             data-user="@item.UsernameAsignado"
+                             data-isoverdue="@isOverdue.ToString().ToLower()">
+                            <div class="card h-100 card-task @priorityClass @overdueClass">
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title text-truncate">
+                                        <i class="bi bi-check-circle-fill me-2"></i>@item.TituloCard
+                                    </h5>
+                                    <p class="card-text text-muted mb-auto">@item.DescripcionCard</p>
+                                </div>
+                                <div class="card-footer card-header-task">
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">Asignado a: <strong>@item.UsernameAsignado</strong></small>
+                                            <span class="badge bg-primary"><i class="bi bi-person-fill"></i></span>
+                                        </li>
+                                        <li class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">Prioridad: <strong>@item.Prioridad</strong></small>
+                                            <span class="badge @(priorityClass.Replace("priority-", "bg-"))"><i class="bi bi-flag-fill"></i></span>
+                                        </li>
+                                        <li class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">Vencimiento: <strong>@(item.FechaVencimiento?.ToString("dd/MM/yyyy") ?? "Sin fecha")</strong></small>
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-calendar-date-fill"></i></span>
+                                        </li>
+                                        <li class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">Asignado el: <strong>@item.FechaAsignacion.ToString("dd/MM/yyyy")</strong></small>
+                                            <span class="badge bg-info text-dark"><i class="bi bi-clock-fill"></i></span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="d-flex justify-content-center mt-4">
+        <button id="prevPage" class="btn btn-primary me-2" disabled>
+            <i class="bi bi-arrow-left"></i> Anterior
+        </button>
+        <span class="d-flex align-items-center me-2">Página <span id="currentPage">1</span> de <span id="totalPages">1</span></span>
+        <button id="nextPage" class="btn btn-primary">
+            Siguiente <i class="bi bi-arrow-right"></i>
+        </button>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        var currentPage = 1;
+        var cardsPerPage = 10;
+        var visibleCards = [];
+
+        function applyFilters() {
+            var project = $("#filterProject").val();
+            var board = $("#filterBoard").val();
+            var priority = $("#filterPriority").val();
+            var status = $("#filterStatus").val();
+            var user = $("#filterUser").val().toLowerCase();
+            cardsPerPage = parseInt($("#pageSize").val());
+            currentPage = 1;
+
+            visibleCards = [];
+
+            $(".dashboard-group").show();
+
+            $(".dashboard-card").each(function () {
+                var match = true;
+                var cardUser = $(this).data("user").toLowerCase();
+                var isCardOverdue = $(this).data("isoverdue") === true;
+
+                if (project && $(this).data("project") !== project) match = false;
+                if (board && $(this).data("board") !== board) match = false;
+                if (priority && $(this).data("priority") !== priority) match = false;
+                if (user && cardUser.indexOf(user) === -1) match = false;
+
+                if (status === "vencida" && !isCardOverdue) match = false;
+
+                if (match) {
+                    visibleCards.push(this);
+                }
+            });
+
+            renderPage();
+        }
+
+        function renderPage() {
+            var totalPages = Math.ceil(visibleCards.length / cardsPerPage);
+            $("#totalPages").text(totalPages);
+            $("#currentPage").text(currentPage);
+
+            var start = (currentPage - 1) * cardsPerPage;
+            var end = start + cardsPerPage;
+
+            $(".dashboard-card").hide();
+            for (var i = 0; i < visibleCards.length; i++) {
+                if (i >= start && i < end) {
+                    $(visibleCards[i]).show();
+                }
+            }
+
+            $(".dashboard-group").each(function() {
+                var hasVisibleCards = $(this).find(".dashboard-card:visible").length > 0;
+                if (!hasVisibleCards) {
+                    $(this).hide();
+                }
+            });
+
+            $("#prevPage").prop("disabled", currentPage === 1);
+            $("#nextPage").prop("disabled", currentPage === totalPages || totalPages === 0);
+        }
+
+        $("#filterProject, #filterBoard, #filterPriority, #filterStatus, #filterUser, #pageSize").on("change keyup", applyFilters);
+
+        $("#btnClear").on("click", function () {
+            $("#filterProject, #filterBoard, #filterPriority, #filterUser").val("");
+            $("#filterStatus").val("");
+            $("#pageSize").val("10");
+            applyFilters();
+        });
+
+        $("#prevPage").on("click", function() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderPage();
+            }
+        });
+
+        $("#nextPage").on("click", function() {
+            var totalPages = Math.ceil(visibleCards.length / cardsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderPage();
+            }
+        });
+
+        $(document).ready(function() {
+            applyFilters();
+        });
+    </script>
+}

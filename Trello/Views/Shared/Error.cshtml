@@ -1,0 +1,32 @@
+﻿@model Trello.Models.ErrorViewModel
+
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="container mt-5">
+    <div class="alert alert-danger shadow-sm border border-danger">
+        <h1 class="text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Ha ocurrido un error</h1>
+        <p class="lead">Lo sentimos, ocurrió un problema al procesar tu solicitud.</p>
+
+        @if (Model != null && Model.ShowRequestId)
+        {
+            <p>
+                <strong>ID de solicitud:</strong> <code>@Model.RequestId</code>
+            </p>
+        }
+    </div>
+
+    <div class="alert alert-warning mt-4">
+        <h4 class="alert-heading">Modo de desarrollo</h4>
+        <p>
+            Si estás en un entorno de desarrollo, puedes activar el modo <strong>Development</strong> para ver más detalles del error.
+        </p>
+        <p class="mb-0">
+            <strong>Importante:</strong> No actives el entorno <code>Development</code> en producción ya que puede mostrar información sensible.
+        </p>
+        <p class="mt-2">
+            Para habilitarlo localmente, establece la variable de entorno <code>ASPNETCORE_ENVIRONMENT</code> como <code>Development</code> y reinicia la aplicación.
+        </p>
+    </div>
+</div>
